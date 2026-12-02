@@ -14,72 +14,101 @@
 
 ## 功能特性
 
-- **全屏滚动** — GSAP 流畅动画
-- **GitHub API 集成** — 版本列表和下载
-- **API 代理** — Cloudflare Functions 边缘缓存
-- **国际化** — 支持中文/英文
+- **全屏滚动** — GSAP 动画 + Lenis 平滑滚动
+- **多版本文档浏览** — 侧边目录（滑动高亮指示条）、版本切换、上/下页翻页、移动端抽屉
+- **GitHub 集成** — 版本列表、下载，Release 说明以 Markdown 渲染
+- **一键复制** — 安装命令与文档代码块带复制按钮
+- **API 代理** — Cloudflare Functions 边缘缓存 GitHub 与文档流量
+- **国际化** — 中英文全覆盖，文档语言与 URL 双向联动
 - **暗色主题** — Godot 蓝 (#478CBF) 强调色
-- **响应式设计** — 移动端和桌面端
+- **响应式 + 404** — 移动端优先布局，自带自定义 404 页
 
 ## 技术栈
 
 - **Vue 3** + **TypeScript** + **Vite**
-- **vue-router** — 路由
-- **vue-i18n** — 国际化
-- **GSAP** — 动画
+- **vue-router** / **vue-i18n** — 路由与国际化
+- **GSAP** + **Lenis** — 动画与平滑滚动
+- **marked** — Markdown 渲染（文档页与 Release 说明共用）
+- **Tailwind CSS** — 样式
 - **Cloudflare Pages** — 托管 & Functions
+
+## 路由
+
+| 路由 | 页面 |
+|------|------|
+| `/` | 首页 |
+| `/version/list` | 版本列表 |
+| `/version/:version` | 版本详情与下载 |
+| `/docs/:version?/:lang?/:page?` | 文档 |
+| `*` | 自定义 404 |
 
 ## 开发
 
 ```bash
-# 安装依赖
-pnpm install
+pnpm install          # 安装依赖
 
-# 启动开发服务器
-pnpm dev
+pnpm dev              # Vite 开发服务器（本地代理与 Functions 行为一致）
+pnpm dev:wrangler     # 本地运行 Cloudflare Pages + Functions
 
-# 构建生产版本
-pnpm build
-
-# 部署到 Cloudflare Pages
-pnpm run deploy
+pnpm lint             # ESLint
+pnpm typecheck        # vue-tsc 类型检查
+pnpm build            # 类型检查 + 生产构建
+pnpm run deploy       # 构建 + wrangler pages deploy
 ```
+
+本地开发注意事项：
+
+- 文档代理通过 Node 访问网络；文档页拉取为空时，用
+  `NODE_USE_ENV_PROXY=1 pnpm dev` 启动。
+- 把 GitHub token 放进 `.dev.vars`（复制 `.dev.vars.example`），
+  避免 `Latest` 徽标被匿名限流（403）。该文件已 gitignore。
+
+## 文档内容
+
+文档页**不存放在本仓库**。Markdown 位于
+[godot-gdpm 仓库](https://github.com/Abyss-PlayerEG/godot-gdpm/tree/dev/docs)
+（`docs/<tag>/<lang>/*.md` + `docs.json` 清单），经同源 `/api/docs` 代理
+到达浏览器：优先 `raw.githubusercontent.com`（`dev` 分支为事实源），
+jsDelivr CDN 仅作可用性兜底。要修改文档内容请向 gdpm 仓库提 PR，
+本站只负责渲染。
 
 ## API 代理
 
-网站使用 Cloudflare Functions 代理 GitHub API 请求：
+两个代理均为 Cloudflare Functions，Vite 开发服务器有同构镜像：
 
-| 环境 | 路径 | 缓存 |
+| 路径 | 上游 | 缓存 |
 |------|------|------|
-| 本地开发 | Vite 代理 → GitHub API | localStorage（1小时） |
-| 生产环境 | Cloudflare Function → GitHub API | 边缘缓存（2小时） |
+| `/api/releases` | GitHub Releases API | 浏览器 1 小时 / 边缘 2 小时 |
+| `/api/docs` | raw.githubusercontent → jsDelivr CDN 兜底 | 浏览器 5 分钟 / 边缘 30 分钟 |
 
 优势：
-- 更高速率限制（5000次/小时 vs 60次/小时）
-- Token 安全存储在环境变量中
-- 边缘缓存减少 API 调用
+
+- 更高的速率限制（5000 次/小时 vs 60 次/小时）
+- Token 安全存放于环境变量，绝不下发到浏览器
+- 同源请求 — 无 CORS，客户端不直连 GitHub/jsDelivr
+- 边缘缓存减少上游流量
 
 ## 环境变量
 
 | 变量 | 说明 | 配置位置 |
 |------|------|----------|
-| `GITHUB_TOKEN` | GitHub API 令牌 | Cloudflare Dashboard |
+| `GITHUB_TOKEN` | GitHub API 令牌（Release 列表与 `Latest` 徽标） | Cloudflare Dashboard；本地 `.dev.vars` |
 
 ## 项目结构
 
 ```
-├── functions/          # Cloudflare Functions
-│   └── api/
-│       └── releases.ts # GitHub releases 代理
+├── functions/api/
+│   ├── releases.ts       # GitHub releases 代理
+│   └── docs.ts           # 文档代理（raw → CDN 兜底）
 ├── src/
-│   ├── components/     # Vue 组件
-│   ├── composables/    # 组合式函数
-│   ├── i18n/           # 国际化文件
-│   ├── router/         # Vue Router 配置
-│   ├── views/          # 页面组件
-│   └── style.css       # 全局样式
-├── vite.config.ts      # Vite 配置（含代理）
-└── wrangler.toml       # Cloudflare 配置
+│   ├── components/       # Vue 组件（含 docs/ 侧边栏与 MarkdownView）
+│   ├── composables/      # 组合式函数（文档、Release、滚动、弹窗…）
+│   ├── router/           # Vue Router 配置（含仅开发态路由）
+│   ├── utils/            # Markdown 管线与文档拉取
+│   ├── views/            # Home · Download · Versions · Docs · NotFound
+│   └── i18n.ts           # 中英文文案
+├── vite.config.ts        # Vite 配置（本地代理镜像 Functions）
+└── wrangler.toml         # Cloudflare Pages 配置
 ```
 
 ## 许可证
