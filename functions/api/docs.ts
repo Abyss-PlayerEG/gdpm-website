@@ -13,7 +13,7 @@ interface Env {
  * content, but better than a hard failure).
  */
 
-const DOCS_REF = 'dev'
+const DOCS_REF = 'main'
 const RAW_BASE = `https://raw.githubusercontent.com/Abyss-PlayerEG/godot-gdpm/${DOCS_REF}/`
 const CDN_BASE = `https://cdn.jsdelivr.net/gh/Abyss-PlayerEG/godot-gdpm@${DOCS_REF}/`
 

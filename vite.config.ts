@@ -66,7 +66,7 @@ function releasesApi(): Plugin {
 // never fetches GitHub/jsDelivr directly. raw first (fresh; a 404 there is
 // authoritative), jsDelivr only as an availability fallback.
 // Dev needs NODE_USE_ENV_PROXY=1 for node fetch to reach the network.
-const DOCS_REF = 'dev'
+const DOCS_REF = 'main'
 const DOCS_VALID_PATH = /^docs\/[A-Za-z0-9._\-/]+\.(json|md)$/
 
 function docsApi(): Plugin {
