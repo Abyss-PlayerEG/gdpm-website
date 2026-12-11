@@ -66,9 +66,9 @@ pnpm run deploy       # 构建 + wrangler pages deploy
 ## 文档内容
 
 文档页**不存放在本仓库**。Markdown 位于
-[godot-gdpm 仓库](https://github.com/Abyss-PlayerEG/godot-gdpm/tree/dev/docs)
+[godot-gdpm 仓库](https://github.com/Abyss-PlayerEG/godot-gdpm/tree/main/docs)
 （`docs/<tag>/<lang>/*.md` + `docs.json` 清单），经同源 `/api/docs` 代理
-到达浏览器：优先 `raw.githubusercontent.com`（`dev` 分支为事实源），
+到达浏览器：优先 `raw.githubusercontent.com`（`main` 分支为事实源），
 jsDelivr CDN 仅作可用性兜底。要修改文档内容请向 gdpm 仓库提 PR，
 本站只负责渲染。
 

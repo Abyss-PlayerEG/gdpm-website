@@ -35,7 +35,7 @@ GET /api/docs?path=docs/<tag>/<lang>/<file>     ← path 为仓库相对路径
 - **两份镜像实现**（同 releases 模式）：生产 `functions/api/docs.ts`
   （Cloudflare Function，`cf.cacheTtl` + `Cache-Control: max-age=300, s-maxage=1800`）；
   开发 `vite.config.ts` 中间件（出网需 `NODE_USE_ENV_PROXY=1`）
-- **`ref` 是服务端常量 `DOCS_REF = 'dev'`**（两处镜像）；godot-gdpm 配置里的
+- **`ref` 是服务端常量 `DOCS_REF = 'main'`**（两处镜像）；godot-gdpm 配置里的
   `source.ref` / `source.templates` 网站端**不再消费**（保留作来源文档）
 - **路径校验**：`^docs/…\.(json|md)$` 且禁 `..`（防穿越，违者 400）
 - 客户端保留：配置形状校验（防脏数据）、10s 超时、语言回落链、错误分流（404/网络）
@@ -164,8 +164,8 @@ src/
 2. **发布版文档不在对应 tag 里**（docs 是后补提交的）——`ref` 必须是分支；`tag` 字段只标识"文档描述的版本"，两者不可混用
 3. **GitHub Latest 不可推导**（`make_latest` 不进 API、prerelease 标志不管它）——必须复用 `latestTag`
 4. **版本比较要语义化**（`0.0.10 > 0.0.9`），勿字符串排序
-5. **`ref` 切换时机**——godot-gdpm 下次发版 PR 把 docs 合入 main 后，改服务端常量
-   `DOCS_REF`（`functions/api/docs.ts` + `vite.config.ts` 两处镜像）
+5. **`ref` 切换时机**——✅ **已执行（2026-12-11）**：docs 已在 godot-gdpm 的
+   main 上，`DOCS_REF` 改为 `'main'`（`functions/api/docs.ts` + `vite.config.ts` 两处镜像）
 6. **fetch 必须带超时**（`AbortSignal.timeout(10s)`）——客户端同源请求与服务端上游
    各自带超时，挂起的连接不会卡死加载态（代理环境实测会遇到）
 7. **开发环境限制**（非代码问题）：本机出网依赖代理——代理挂掉时 `/api/docs` 中间件

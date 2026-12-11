@@ -66,10 +66,10 @@ Notes for local dev:
 ## Documentation Content
 
 Docs pages are **not stored in this repository**. The Markdown lives in the
-[godot-gdpm repository](https://github.com/Abyss-PlayerEG/godot-gdpm/tree/dev/docs)
+[godot-gdpm repository](https://github.com/Abyss-PlayerEG/godot-gdpm/tree/main/docs)
 (`docs/<tag>/<lang>/*.md` plus `docs.json` manifests) and reaches the
 browser through the same-origin `/api/docs` proxy: `raw.githubusercontent.com`
-first — it is the source of truth on the `dev` ref — with the jsDelivr CDN
+first — it is the source of truth on the `main` ref — with the jsDelivr CDN
 as an availability fallback. To change docs content, open a PR against gdpm;
 this site only renders it.
 
