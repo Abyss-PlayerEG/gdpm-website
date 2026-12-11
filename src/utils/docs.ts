@@ -30,14 +30,11 @@ export interface DocsLanguage {
 }
 
 export interface DocsSharedConfig {
-  name: string
-  description: string
   repo: string
   source: DocsSource
   versions: string[]
   languages: DocsLanguage[]
   markdown_extensions: unknown[]
-  features: string[]
 }
 
 export interface DocsNavEntry {
