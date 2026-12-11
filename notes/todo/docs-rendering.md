@@ -15,7 +15,7 @@
 
 | 文件 | 内容 | 用途 |
 |------|------|------|
-| `docs/docs.json`（共享） | `source`（ref + cdn/raw URL 模板）、`versions` 索引、`languages`、`markdown_extensions`、`features` | 首跳一次请求 |
+| `docs/docs.json`（共享） | `source`（ref + cdn/raw URL 模板）、`versions` 索引、`languages`、`markdown_extensions`（`name`/`description`/`features` 已审计删除，无读者） | 首跳一次请求 |
 | `docs/<tag>/docs.json`（版本自包含） | `version`、`tag`、`nav: [{file, label: {en, zh}}]` | 单版本完整侧栏，与共享配置并行加载 |
 
 - **配置里故意没有 `channel` / `latest` 字段**——权威来源是 GitHub API，见 §4
@@ -130,7 +130,7 @@ src/
   ```
   → `.tabbed` 容器 + 按钮组 + 面板；**事件委托**处理点击切换（v-html 不产生 Vue 子组件）
 
-- 代码高亮：highlight.js（新依赖）；复制按钮复用 `CopyButton.vue`（对应 `features: content.code.copy`）
+- 代码高亮：highlight.js（新依赖）；复制按钮复用 `CopyButton.vue`（mkdocs `content.code.copy` 的等价实现）
 - 安全：md 来自本仓库（可信源），DOMPurify 可选——实现时再定，若加则一行 `marked.use(DOMPurify.sanitize)`
 
 ## 8. 样式
