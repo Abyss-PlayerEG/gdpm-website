@@ -5,6 +5,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { renderMarkdown } from '../../utils/markdown'
 
 const props = defineProps<{
@@ -16,13 +17,21 @@ const root = ref<HTMLElement | null>(null)
 
 const html = computed(() => renderMarkdown(props.text, props.lang ?? 'en'))
 
+const route = useRoute()
+const router = useRouter()
+
 // v-html children produce no Vue listeners — one delegated handler drives
-// both tab switching and code copying.
+// link routing, tab switching and code copying.
 function onContentClick(event: MouseEvent): void {
   const target = event.target as HTMLElement
   const copyButton = target.closest<HTMLElement>('.md-code > .copy-btn')
   if (copyButton && root.value?.contains(copyButton)) {
     void handleCopy(copyButton)
+    return
+  }
+  const link = target.closest<HTMLAnchorElement>('a[href]')
+  if (link && root.value?.contains(link)) {
+    interceptDocsLink(event, link)
     return
   }
   const tabButton = target.closest<HTMLElement>('.tabbed-tab')
@@ -35,6 +44,27 @@ function onContentClick(event: MouseEvent): void {
   })
   group.querySelectorAll<HTMLElement>('.tabbed-pane').forEach((el) => {
     el.classList.toggle('active', el.dataset.pane === index)
+  })
+}
+
+// Sources link pages as `other.md` (mkdocs/GitHub convention). Left to the
+// browser, the click navigates to /docs/…/other.md, :page picks up the
+// suffix and fileRef appends ".md" again → configuration.md.md → 404.
+// Same-directory .md links therefore become SPA routes; external URLs,
+// anchors and subdirectory paths keep their native behavior, and pages
+// outside the docs route (release notes) never intercept.
+function interceptDocsLink(event: MouseEvent, link: HTMLAnchorElement): void {
+  if (route.name !== 'docs') return
+  const version = String(route.params.version ?? '').replace(/^v/, '')
+  const lang = String(route.params.lang ?? '')
+  if (!version || !lang) return
+  const match = /^(\.\/)?([A-Za-z0-9_-]+)\.md(?:(#.*))?$/.exec(link.getAttribute('href') ?? '')
+  if (!match) return
+  event.preventDefault()
+  void router.push({
+    name: 'docs',
+    params: { version, lang, page: match[2] },
+    hash: match[3] ?? '',
   })
 }
 
