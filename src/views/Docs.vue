@@ -144,7 +144,9 @@ function paramValue(name: string): string {
 
 const versionParam = computed(() => paramValue('version'))
 const langParam = computed(() => paramValue('lang'))
-const pageParam = computed(() => paramValue('page'))
+// Tolerate a `.md` suffix in the URL: legacy links and external shares
+// reached here with it, and fileRef would append ".md" again (404).
+const pageParam = computed(() => paramValue('page').replace(/\.md$/, ''))
 
 const tag = computed(() => {
   const v = versionParam.value
